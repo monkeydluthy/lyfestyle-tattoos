@@ -65,13 +65,14 @@ export function Pricing({ pricing }) {
   return (
     <section className="info-block" id="pricing" aria-labelledby="pricing-heading">
       <h2 id="pricing-heading">Pricing</h2>
-      {minimum ? (
-        <p className="price-minimum">
-          Minimum <strong>{minimum}</strong>
-        </p>
-      ) : null}
-      {tiers.length > 0 ? (
+      {minimum || tiers.length > 0 ? (
         <dl className="price-tiers">
+          {minimum ? (
+            <div>
+              <dt>Minimum</dt>
+              <dd>{minimum}</dd>
+            </div>
+          ) : null}
           {tiers.map((tier, index) => (
             <div key={`${tier.label}-${index}`}>
               <dt>{tier.label}</dt>

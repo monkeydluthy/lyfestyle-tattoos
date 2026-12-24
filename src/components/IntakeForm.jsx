@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { fetchPublishedWorks } from '../lib/works';
 import { processPhoto } from '../admin/processPhoto';
-import { STYLE_OPTIONS, SIZE_OPTIONS } from '../admin/options';
+import { SIZE_OPTIONS } from '../admin/options';
 import { REPLY_TIME } from '../lib/siteConfig';
 import { trackEvent } from '../utils/analytics';
 import './intake.css';
@@ -67,8 +67,6 @@ function validate(values) {
     errors.email = 'Enter a valid email, like name@example.com.';
   }
   if (!values.idea.trim()) errors.idea = 'Tell Clyde what you have in mind.';
-  if (!values.placement.trim()) errors.placement = 'Say where on your body it would go.';
-  if (!values.size) errors.size = 'Pick a rough size.';
   return errors;
 }
 
@@ -255,8 +253,8 @@ function IntakeForm() {
         name: values.name.trim(),
         email: values.email.trim(),
         idea: values.idea.trim(),
-        placement: values.placement.trim(),
-        size: values.size,
+        placement: values.placement.trim() || null,
+        size: values.size || null,
         reference_paths: paths,
         source: 'website',
       };
@@ -314,31 +312,66 @@ function IntakeForm() {
 
   const text = (type, extra = {}) => (props) => <input type={type} {...extra} {...props} />;
 
-  return (
-    <div className="intake-layout">
-    <form className="intake-form" onSubmit={handleSubmit} noValidate>
-      <p className="intake-lead">
-        Tell Clyde about the tattoo you want. Required fields are marked.
+  const photosField = (
+    <div className="intake-field">
+      <label htmlFor="lead-photos">Reference photos</label>
+      <input
+        id="lead-photos"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        onChange={addPhotos}
+        disabled={photos.length >= MAX_PHOTOS || submitting}
+        aria-describedby="lead-photos-hint"
+      />
+      <p className="intake-hint" id="lead-photos-hint">
+        Up to {MAX_PHOTOS} photos, 10 MB each. JPG, PNG or WebP. Location data is
+        removed before upload.
       </p>
+      {photoNote ? (
+        <p className="intake-error" role="alert">
+          {photoNote}
+        </p>
+      ) : null}
+      {photos.length > 0 ? (
+        <ul className="intake-photos">
+          {photos.map((photo) => (
+            <li key={photo.key}>
+              {photo.preview ? <img src={photo.preview} alt="" width="56" height="56" /> : <span className="intake-thumb" />}
+              <span className="intake-photo-name">
+                {photo.name}
+                {photo.status === 'processing' ? ' (preparing)' : ''}
+              </span>
+              {photo.error ? <span className="intake-error">{photo.error}</span> : null}
+              <button type="button" onClick={() => removePhoto(photo.key)} disabled={submitting}>
+                Remove<span className="sr-only"> {photo.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
 
-      <div className="intake-row">
-        {field('name', 'Name (required)', text('text', { autoComplete: 'name' }))}
-        {field('email', 'Email (required)', text('email', { autoComplete: 'email', inputMode: 'email' }))}
-      </div>
+  return (
+    <form className="intake-form" onSubmit={handleSubmit} noValidate>
+      {field('name', 'Name (required)', text('text', { autoComplete: 'name' }))}
+      {field(
+        'email',
+        'Email (required)',
+        text('email', { autoComplete: 'email', inputMode: 'email' })
+      )}
       {field(
         'idea',
         'Your idea (required)',
-        (props) => <textarea rows={5} {...props} />,
-        'What it is, any character or series, and how you picture it.'
+        (props) => <textarea rows={3} {...props} />,
+        'What it is, where on your body, and roughly how big.'
       )}
-      <div className="intake-row">
-        {field(
-          'placement',
-          'Placement (required)',
-          text('text'),
-          'Where on your body. Example: left forearm.'
-        )}
-        {field('size', 'Size (required)', (props) => (
+
+      <details className="intake-details">
+        <summary>Add details (optional)</summary>
+        {field('placement', 'Placement', text('text'))}
+        {field('size', 'Size', (props) => (
           <select {...props}>
             <option value="">Choose a size</option>
             {SIZE_OPTIONS.map((option) => (
@@ -348,64 +381,9 @@ function IntakeForm() {
             ))}
           </select>
         ))}
-      </div>
-
-      <fieldset className="intake-optional">
-        <legend>Optional</legend>
         {field('phone', 'Phone', text('tel', { autoComplete: 'tel', inputMode: 'tel' }))}
-        {field('style', 'Style', (props) => (
-          <select {...props}>
-            <option value="">Not sure yet</option>
-            {STYLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ))}
-        {field('budget', 'Budget', text('text'), 'A rough number helps Clyde quote.')}
-        {field('timing', 'Timing', text('text'), 'Example: next month, or any weekend.')}
-        {field('instagram', 'Instagram', text('text', { autoCapitalize: 'none' }), 'Your @handle.')}
-      </fieldset>
-
-      <div className="intake-field">
-        <label htmlFor="lead-photos">Reference photos (optional)</label>
-        <input
-          id="lead-photos"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          onChange={addPhotos}
-          disabled={photos.length >= MAX_PHOTOS || submitting}
-          aria-describedby="lead-photos-hint"
-        />
-        <p className="intake-hint" id="lead-photos-hint">
-          Up to {MAX_PHOTOS} photos, 10 MB each. JPG, PNG or WebP. Location data is
-          removed before upload.
-        </p>
-        {photoNote ? (
-          <p className="intake-error" role="alert">
-            {photoNote}
-          </p>
-        ) : null}
-        {photos.length > 0 ? (
-          <ul className="intake-photos">
-            {photos.map((photo) => (
-              <li key={photo.key}>
-                {photo.preview ? <img src={photo.preview} alt="" width="56" height="56" /> : <span className="intake-thumb" />}
-                <span className="intake-photo-name">
-                  {photo.name}
-                  {photo.status === 'processing' ? ' (preparing)' : ''}
-                </span>
-                {photo.error ? <span className="intake-error">{photo.error}</span> : null}
-                <button type="button" onClick={() => removePhoto(photo.key)} disabled={submitting}>
-                  Remove<span className="sr-only"> {photo.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+        {photosField}
+      </details>
 
       <div className="intake-hp" aria-hidden="true">
         <label htmlFor="lead-website">Leave this field empty</label>
@@ -445,29 +423,8 @@ function IntakeForm() {
       <button className="intake-submit" type="submit" disabled={submitting || busy}>
         {submitting ? 'Sending…' : 'Send my request'}
       </button>
-      <p className="intake-hint">
-        Prefer Instagram?{' '}
-        <a
-          href="https://ig.me/m/lyfetattooos"
-          onClick={() =>
-            trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
-          }
-        >
-          Message @lyfetattooos
-        </a>
-        .
-      </p>
+      <p className="intake-reply">Clyde replies {REPLY_TIME}.</p>
     </form>
-    <aside className="intake-next">
-      <h3>What happens next</h3>
-      <ol>
-        <li>Clyde reviews your request and replies {REPLY_TIME}.</li>
-        <li>You get a quote and timing.</li>
-        <li>A deposit locks your date.</li>
-        <li>You can add reference photos.</li>
-      </ol>
-    </aside>
-    </div>
   );
 }
 

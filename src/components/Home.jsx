@@ -124,7 +124,10 @@ function Home() {
       />
       <main id="wrapper">
         <section className="public-hero">
-          <h1>Custom anime and pop-culture tattoos in Brandon and Tampa.</h1>
+          <h1>
+            Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
+            <br className="hero-break" /> in Brandon and Tampa.
+          </h1>
           <p className="hero-sub">
             Appointment only. Send your idea, get a quote, lock your date with a deposit.
           </p>
