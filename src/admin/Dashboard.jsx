@@ -8,22 +8,34 @@ function Dashboard() {
   const navigate = useNavigate();
   const email = session?.user?.email || '';
   const [newLeadCount, setNewLeadCount] = useState(null);
+  const [pieceCounts, setPieceCounts] = useState(null);
 
   useEffect(() => {
-    document.title = 'Admin | Lyfestyle Tattoos';
+    document.title = 'Dashboard | Lyfestyle Tattoos';
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    async function loadCount() {
+    async function loadCounts() {
       if (!supabase) return;
-      const { count, error } = await supabase
-        .from('leads')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'new');
-      if (!cancelled && !error) setNewLeadCount(count ?? 0);
+      const [leadsResult, worksResult] = await Promise.all([
+        supabase
+          .from('leads')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'new'),
+        supabase.from('works').select('*').order('created_at', { ascending: false }),
+      ]);
+      if (cancelled) return;
+      if (!leadsResult.error) setNewLeadCount(leadsResult.count ?? 0);
+      if (!worksResult.error) {
+        const works = worksResult.data || [];
+        setPieceCounts({
+          live: works.filter((work) => work.is_published).length,
+          drafts: works.filter((work) => !work.is_published).length,
+        });
+      }
     }
-    loadCount();
+    loadCounts();
     return () => {
       cancelled = true;
     };
@@ -34,49 +46,77 @@ function Dashboard() {
     navigate('/admin/login', { replace: true });
   }
 
+  const hasNewLeads = (newLeadCount ?? 0) > 0;
+  const leadLabel = newLeadCount === 0 ? 'No new requests' : 'Open inbox';
+  const pieceLabel = pieceCounts
+    ? `${pieceCounts.live} live, ${pieceCounts.drafts} drafts`
+    : '\u00a0';
+
   return (
     <div className="admin-dashboard">
       <header className="admin-header">
-        <div>
-          <p className="admin-studio">Lyfestyle Tattoos</p>
-          <p className="admin-email">{email}</p>
-        </div>
-        <button className="admin-button" type="button" onClick={handleSignOut}>
+        <img
+          className="admin-logo"
+          src="/resources/images/lyfestyle-logo.png"
+          alt="Lyfestyle Tattoos"
+          width={244}
+          height={32}
+        />
+        <button
+          className="admin-button admin-logout"
+          type="button"
+          onClick={handleSignOut}
+        >
           Log out
         </button>
       </header>
       <main>
-        <h1 className="admin-sr">Studio admin</h1>
+        <h1>Dashboard</h1>
+        <p className="admin-lead">
+          Add your new work, check requests, and edit pricing.
+        </p>
         <div className="admin-cards">
-          <article className="admin-card">
-            <h2>Gallery</h2>
-            <div className="admin-card-links">
-              <Link className="admin-card-link" to="/admin/upload">
-                Add pieces
-              </Link>
-              <Link className="admin-card-link" to="/admin/works">
-                Manage pieces
-              </Link>
-              <Link className="admin-card-link" to="/admin/content">
-                Pricing & policies
-              </Link>
-            </div>
-          </article>
-          <article className="admin-card">
+          <Link className="admin-card admin-card-primary" to="/admin/upload">
+            <h2>Add pieces</h2>
+            <p>Upload new work</p>
+          </Link>
+          <Link className="admin-card" to="/admin/works">
+            <h2>Manage pieces</h2>
+            <p className="admin-card-meta">{pieceLabel}</p>
+          </Link>
+          <Link
+            className={`admin-card${hasNewLeads ? ' has-new' : ''}`}
+            to="/admin/leads"
+          >
             <h2>
               Leads
-              {newLeadCount === null ? null : (
-                <span className="admin-count" aria-label={`${newLeadCount} new`}>
-                  {newLeadCount}
-                </span>
-              )}
+              <span
+                className={`admin-count${hasNewLeads ? '' : ' is-empty'}`}
+                aria-hidden={hasNewLeads ? undefined : true}
+                aria-label={hasNewLeads ? `${newLeadCount} new` : undefined}
+              >
+                {hasNewLeads ? newLeadCount : '\u00a0'}
+              </span>
             </h2>
-            <Link className="admin-card-link" to="/admin/leads">
-              Open inbox
-            </Link>
-          </article>
+            <p className="admin-card-meta">{leadLabel}</p>
+          </Link>
+          <Link className="admin-card" to="/admin/content">
+            <h2>Pricing & policies</h2>
+            <p>Edit the text on the site</p>
+          </Link>
         </div>
+        <a
+          className="admin-view-site"
+          href="https://lyfestyletattoos.com"
+          target="_blank"
+          rel="noopener"
+        >
+          View site
+        </a>
       </main>
+      <p className="admin-signed-in">
+        {email ? `Signed in as ${email}` : '\u00a0'}
+      </p>
     </div>
   );
 }
