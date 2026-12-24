@@ -317,8 +317,18 @@
   line-height: 1.55;
 }
 
+.about-clyde-copy > p:not(.about-clyde-name):last-of-type {
+  margin-bottom: 0;
+}
+
 .about-clyde-copy .hero-primary {
-  margin-top: 0.5rem;
+  align-self: center;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 28px;
+  min-height: 52px;
+  padding: 16px 36px;
+  font-size: 1.1875rem;
 }
 
 @media (min-width: 760px) {
@@ -338,7 +348,8 @@
   }
 
   .about-clyde-card.has-photo .about-clyde-copy .hero-primary {
-    margin-top: auto;
+    width: auto;
+    max-width: none;
   }
 }
 
