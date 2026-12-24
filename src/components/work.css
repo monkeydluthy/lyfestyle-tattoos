@@ -3,14 +3,15 @@
   --hero-overlay-strong: 0.75;
   --hero-overlay-bottom: 0.32;
   --hero-saturate: 0.5;
-  --hero-gradient-mid: 42%;
+  --hero-gradient-mid: 50%;
+  --hero-box-bg: rgba(0, 0, 0, 0.5);
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 62vh;
+  min-height: 70vh;
   overflow: hidden;
-  margin: 0 0 var(--section-space);
+  margin: 0;
   color: #fff;
 }
 
@@ -42,8 +43,8 @@
   background-color: rgba(20, 20, 20, var(--hero-overlay));
   background-image: linear-gradient(
     to bottom,
-    rgba(20, 20, 20, var(--hero-overlay-strong)) 0%,
-    rgba(20, 20, 20, var(--hero-overlay)) var(--hero-gradient-mid),
+    rgba(20, 20, 20, var(--hero-overlay-bottom)) 0%,
+    rgba(20, 20, 20, var(--hero-overlay-strong)) var(--hero-gradient-mid),
     rgba(20, 20, 20, var(--hero-overlay-bottom)) 100%
   );
   pointer-events: none;
@@ -55,8 +56,17 @@
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 2.75rem clamp(16px, 4vw, 32px);
+  padding: 2.75rem 16px;
   text-align: center;
+}
+
+.public-hero-box {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--hero-box-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
 }
 
 .public-hero h1 {
@@ -78,21 +88,23 @@
 }
 
 .public-hero .hero-sub {
-  max-width: 36rem;
-  margin: 0 auto 1.35rem;
-  color: #f2f2f2;
-  font-size: 1rem;
-  line-height: 1.4;
+  max-width: 62ch;
+  margin: 0 auto 1.5rem;
+  color: #fff;
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  line-height: 1.45;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
 .hero-actions {
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 0.75rem;
-  margin-bottom: 0.65rem;
+  width: min(100%, 22rem);
+  margin: 0 auto;
 }
 
 .hero-primary,
@@ -178,7 +190,9 @@
 
 .home-main .info-block,
 .home-main .home-request,
-.home-main .work-gallery {
+.home-main .work-gallery,
+.home-main .about-clyde,
+.home-main .client-reviews {
   margin: 0;
 }
 
@@ -186,9 +200,202 @@
   padding: 0;
 }
 
+.home-gallery,
+#about,
+#reviews,
+#start {
+  scroll-margin-top: var(--header-offset);
+}
+
 .home-gallery {
   min-height: 86rem;
-  scroll-margin-top: var(--header-offset);
+}
+
+.home-info-strip {
+  width: 100%;
+  margin: 0 0 var(--section-space);
+  border-top: 2px solid var(--green-accent);
+  border-bottom: 1px solid #2a2a2a;
+  background: #111;
+  color: #fff;
+}
+
+.home-info-strip ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  list-style: none;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+}
+
+.home-info-strip li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.75rem 0.25rem;
+  text-align: center;
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+  border-bottom: 2px solid #2a2a2a;
+}
+
+.home-info-strip li:last-child {
+  border-bottom: 0;
+}
+
+.about-clyde h2,
+.client-reviews h2 {
+  margin: 0 0 var(--heading-space);
+  font-size: 1.6rem;
+}
+
+.about-clyde-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+.about-clyde-photo {
+  flex: 0 0 auto;
+  width: min(100%, 300px);
+  max-width: 377px;
+}
+
+.about-clyde-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--secondary-bg);
+}
+
+.about-clyde-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  width: 100%;
+}
+
+.about-clyde-name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.about-clyde-handle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-clyde-handle:hover {
+  text-decoration: underline;
+}
+
+.about-clyde-handle:focus-visible {
+  outline: 2px solid var(--green-accent);
+  outline-offset: 2px;
+}
+
+.about-clyde-copy > p:not(.about-clyde-name) {
+  margin: 0 0 0.65rem;
+  color: var(--secondary-text);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.about-clyde-copy > p:not(.about-clyde-name):last-of-type {
+  margin-bottom: 0;
+}
+
+.about-clyde-copy .hero-primary {
+  align-self: center;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 28px;
+  min-height: 52px;
+  padding: 16px 36px;
+  font-size: 1.1875rem;
+}
+
+@media (min-width: 760px) {
+  .about-clyde-card.has-photo {
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .about-clyde-card.has-photo .about-clyde-photo {
+    width: 300px;
+  }
+
+  .about-clyde-card.has-photo .about-clyde-copy {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .about-clyde-card.has-photo .about-clyde-copy .hero-primary {
+    width: auto;
+    max-width: none;
+  }
+}
+
+.reviews-track {
+  display: flex;
+  gap: var(--tile-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reviews-track::-webkit-scrollbar {
+  display: none;
+}
+
+.review-card {
+  flex: 0 0 78%;
+  min-width: 0;
+  scroll-snap-align: start;
+  padding: 1.15rem 1rem;
+  border: 1px solid var(--accent-bg);
+  border-radius: 8px;
+  background: var(--secondary-bg);
+}
+
+.review-stars {
+  margin: 0 0 0.4rem;
+  color: #e0b84a;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.review-name {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.review-text {
+  margin: 0.5rem 0 0;
+  color: var(--secondary-text);
+  line-height: 1.45;
 }
 
 .work-gallery {
@@ -396,12 +603,12 @@
   border: 1px solid var(--accent-bg);
   border-radius: 8px;
   background: var(--secondary-bg);
-  padding: 1.4rem;
+  padding: 1.5rem 1.45rem 1.6rem;
   font-size: 1.05rem;
 }
 
 .policy-card h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.65rem;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--primary-text);
@@ -410,34 +617,8 @@
 .policy-card p {
   margin: 0;
   color: var(--secondary-text);
-  line-height: 1.5;
+  line-height: 1.55;
   overflow-wrap: break-word;
-}
-
-.policy-more {
-  align-self: start;
-  margin-top: auto;
-  padding-top: 0.75rem;
-  min-height: 44px;
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 0;
-  border: 0;
-  background: transparent;
-  color: var(--green-accent);
-  font: inherit;
-  font-weight: 400;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.policy-more:focus {
-  outline: none;
-}
-
-.policy-more:focus-visible {
-  outline: 2px solid var(--green-accent);
-  outline-offset: 2px;
 }
 
 .lightbox {
@@ -510,23 +691,54 @@
   right: 0.25rem;
 }
 
+@media (min-width: 480px) {
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+  }
+}
+
 @media (min-width: 700px) {
   .hero-break {
     display: inline;
   }
 
   .public-hero-inner {
-    text-align: left;
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
   }
 
-  .public-hero h1,
-  .public-hero .hero-sub {
-    margin-left: 0;
-    margin-right: 0;
+  .home-info-strip {
+    max-height: 84px;
   }
 
-  .hero-actions {
-    justify-content: flex-start;
+  .home-info-strip ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 20px clamp(16px, 4vw, 32px);
+  }
+
+  .home-info-strip li {
+    min-height: 0;
+    padding: 0 1rem;
+    border-bottom: 0;
+    border-right: 2px solid #3a3a3a;
+  }
+
+  .home-info-strip li:last-child {
+    border-right: 0;
+  }
+
+  .reviews-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .review-card {
+    flex: none;
   }
 
   .steps {
@@ -561,7 +773,11 @@
 
 @media (min-width: 1000px) {
   .public-hero {
-    min-height: max(70vh, 460px);
+    min-height: max(82vh, 520px);
+  }
+
+  .reviews-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .public-hero-media img {
@@ -598,7 +814,7 @@
   }
 
   .home-request .policy-card {
-    padding: clamp(1.25rem, 0.7rem + 0.9vw, 1.75rem);
+    padding: clamp(1.35rem, 0.85rem + 0.9vw, 1.85rem);
     font-size: clamp(1.05rem, 0.75rem + 0.55vw, 1.25rem);
   }
 

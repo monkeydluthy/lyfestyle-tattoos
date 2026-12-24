@@ -157,8 +157,7 @@ function keepHeroImagePreload(html) {
       keptHero = true;
       return tag;
     }
-    if (/portfolio-media|supabase\.co/i.test(tag)) return '';
-    return tag;
+    return '';
   });
 }
 
