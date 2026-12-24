@@ -79,6 +79,7 @@ function samePieces(left, right) {
     (piece, index) =>
       piece.id === right[index]?.id &&
       piece.thumb_url === right[index]?.thumb_url &&
+      piece.image_url === right[index]?.image_url &&
       piece.alt_text === right[index]?.alt_text
   );
 }

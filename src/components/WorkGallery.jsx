@@ -1,9 +1,9 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { workImageUrl } from '../lib/works';
 import { GRID_SIZES, thumbSrcSet } from '../lib/thumbs';
 import './work.css';
 
-const WorkLightbox = lazy(() => import('./WorkLightbox'));
+const Lightbox = lazy(() => import('./Lightbox'));
 
 const PAGE_SIZE = 24;
 const TILE_WIDTH = 360;
@@ -21,30 +21,66 @@ function WorkGallery({
   const [openIndex, setOpenIndex] = useState(null);
   const triggerRef = useRef(null);
 
-  const filtered = excludeFeaturedWhenUnfiltered
-    ? works.filter((work) => !work.is_featured)
-    : works;
+  const filtered = useMemo(
+    () =>
+      excludeFeaturedWhenUnfiltered
+        ? works.filter((work) => !work.is_featured)
+        : works,
+    [works, excludeFeaturedWhenUnfiltered]
+  );
 
-  const shown = filtered.slice(0, visibleCount);
-  const openWork = openIndex == null ? null : filtered[openIndex] || null;
+  const shown = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
+
+  const items = useMemo(
+    () =>
+      shown.map((work) => {
+        const thumbSrc = workImageUrl(work.thumb_path);
+        return {
+          id: work.id,
+          title: work.title || '',
+          alt: work.alt_text || work.title || 'Tattoo',
+          thumbSrc,
+          imageSrc: workImageUrl(work.image_path) || thumbSrc,
+        };
+      }),
+    [shown]
+  );
+
+  useEffect(() => {
+    const idle =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback
+        : (fn) => window.setTimeout(fn, 2000);
+    const cancel =
+      typeof window.cancelIdleCallback === 'function'
+        ? window.cancelIdleCallback
+        : window.clearTimeout;
+    const id = idle(() => {
+      import('./Lightbox');
+    });
+    return () => cancel(id);
+  }, []);
 
   function openAt(index, button) {
     triggerRef.current = button;
     setOpenIndex(index);
   }
 
-  function closeDialog() {
+  const closeDialog = useCallback(() => {
     setOpenIndex(null);
     triggerRef.current?.focus();
-  }
+  }, []);
 
-  function step(direction) {
-    if (!filtered.length) return;
+  const step = useCallback((direction) => {
     setOpenIndex((current) => {
+      if (!items.length) return current;
       const start = current == null ? 0 : current;
-      return (start + direction + filtered.length) % filtered.length;
+      return (start + direction + items.length) % items.length;
     });
-  }
+  }, [items.length]);
 
   return (
     <section className="work-gallery">
@@ -90,9 +126,9 @@ function WorkGallery({
         </>
       )}
 
-      {openWork ? (
+      {openIndex != null && items[openIndex] ? (
         <Suspense fallback={null}>
-          <WorkLightbox work={openWork} onClose={closeDialog} onStep={step} />
+          <Lightbox items={items} index={openIndex} onClose={closeDialog} onStep={step} />
         </Suspense>
       ) : null}
     </section>
