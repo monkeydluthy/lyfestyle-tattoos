@@ -32,6 +32,9 @@ function escapeAttr(value) {
   return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }
 
+const HERO_PRELOAD =
+  '<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/resources/images/tampa-hero-1024.webp" imagesrcset="/resources/images/tampa-hero-640.webp 640w, /resources/images/tampa-hero-1024.webp 1024w, /resources/images/tampa-hero-1600.webp 1600w, /resources/images/tampa-hero-2000.webp 2000w" imagesizes="100vw">';
+
 function featuredHints() {
   return {
     name: 'featured-hints',
@@ -60,16 +63,10 @@ function featuredHints() {
           }
         }
       }
-      const tags = [];
+      const tags = [HERO_PRELOAD];
       if (origin) {
         tags.push(`<link rel="preconnect" href="${escapeAttr(origin)}" crossorigin>`);
       }
-      if (first?.thumb_url) {
-        tags.push(
-          `<link rel="preload" as="image" fetchpriority="high" href="${escapeAttr(first.thumb_url)}">`
-        );
-      }
-      if (tags.length === 0) return html;
       return html.replace('<head>', `<head>\n    ${tags.join('\n    ')}`);
     },
   };

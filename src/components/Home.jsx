@@ -16,6 +16,21 @@ const GRID_SNAPSHOT = Array.isArray(featuredSnapshot?.grid) ? featuredSnapshot.g
 const CONTENT_SNAPSHOT = contentSnapshot && typeof contentSnapshot === 'object' ? contentSnapshot : {};
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
+const HERO_WIDTH = 2000;
+const HERO_HEIGHT = 1120;
+const HERO_SIZES = '100vw';
+const HERO_SRCSET_WEBP = [
+  '/resources/images/tampa-hero-640.webp 640w',
+  '/resources/images/tampa-hero-1024.webp 1024w',
+  '/resources/images/tampa-hero-1600.webp 1600w',
+  '/resources/images/tampa-hero-2000.webp 2000w',
+].join(', ');
+const HERO_SRCSET_JPEG = [
+  '/resources/images/tampa-hero-640.jpeg 640w',
+  '/resources/images/tampa-hero-1024.jpeg 1024w',
+  '/resources/images/tampa-hero-1600.jpeg 1600w',
+  '/resources/images/tampa-hero-2000.jpeg 2000w',
+].join(', ');
 
 function GridSnapshot() {
   if (GRID_SNAPSHOT.length === 0) return null;
@@ -33,8 +48,7 @@ function GridSnapshot() {
                 alt={piece.alt_text || piece.title || 'Tattoo'}
                 width={TILE_WIDTH}
                 height={TILE_HEIGHT}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                loading={index < 4 ? 'eager' : 'lazy'}
+                loading="lazy"
               />
             </div>
           ) : null
@@ -171,80 +185,95 @@ function Home() {
         description="Custom anime and pop-culture tattoos by Clyde Wint in Brandon, FL, serving Tampa Bay. Appointment only. Send your idea and get a quote."
         path="/"
       />
-      <main id="wrapper" className="home-main">
+      <main>
         <section className="public-hero">
-          <h1>
-            Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
-            <br className="hero-break" /> in Brandon and Tampa.
-          </h1>
-          <p className="hero-sub">
-            Appointment only. Send your idea, get a quote, lock your date with a deposit.
-          </p>
-          <div className="hero-actions">
-            <a className="hero-primary" href="#start">
-              Start Your Tattoo
-            </a>
-            <a className="hero-secondary" href="#work">
-              See the work
-            </a>
-          </div>
-          {showFallback ? (
-            <p className="work-note">
-              The work is loading, see our{' '}
-              <a
-                href="https://ig.me/m/lyfetattooos"
-                onClick={() =>
-                  trackEvent('booking_click', { destination: 'instagram_dm', location: 'home' })
-                }
-              >
-                Instagram
-              </a>
-              .
-            </p>
-          ) : null}
-        </section>
-
-        {showFallback ? null : <FeaturedStrip pieces={pieces} />}
-
-        <div id="work" className="home-gallery" ref={galleryRef}>
-          {galleryReady ? (
-            <Suspense fallback={<GridSnapshot />}>
-              <PublishedGallery
-                excludeFeaturedWhenUnfiltered
-                headingHidden
-                priorityFirst
+          <div className="public-hero-media" aria-hidden="true">
+            <picture>
+              <source type="image/webp" srcSet={HERO_SRCSET_WEBP} sizes={HERO_SIZES} />
+              <source type="image/jpeg" srcSet={HERO_SRCSET_JPEG} sizes={HERO_SIZES} />
+              <img
+                src="/resources/images/tampa-hero-1024.jpeg"
+                alt=""
+                width={HERO_WIDTH}
+                height={HERO_HEIGHT}
+                fetchPriority="high"
+                decoding="async"
               />
-            </Suspense>
-          ) : (
-            <GridSnapshot />
-          )}
-        </div>
-
-        <HowItWorks />
-        <Pricing pricing={content.pricing} />
-        <div className="home-request">
-          <Policies policies={content.policies} />
-          <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
-            <h2 id="start-heading">Start your tattoo</h2>
-            {formReady ? (
-              <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
-                <IntakeForm />
-              </Suspense>
-            ) : (
+            </picture>
+          </div>
+          <div className="public-hero-overlay" />
+          <div className="public-hero-inner">
+            <h1>
+              Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
+              <br className="hero-break" /> in Brandon and Tampa.
+            </h1>
+            <p className="hero-sub">
+              Appointment only. Send your idea, get a quote, lock your date with a deposit.
+            </p>
+            <div className="hero-actions">
+              <a className="hero-primary" href="#start">
+                Start Your Tattoo
+              </a>
+              <a className="hero-secondary" href="#work">
+                See the work
+              </a>
+            </div>
+            {showFallback ? (
               <p className="work-note">
-                Or message Clyde on{' '}
+                The work is loading, see our{' '}
                 <a
                   href="https://ig.me/m/lyfetattooos"
                   onClick={() =>
-                    trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
+                    trackEvent('booking_click', { destination: 'instagram_dm', location: 'home' })
                   }
                 >
-                  Instagram @lyfetattooos
+                  Instagram
                 </a>
                 .
               </p>
+            ) : null}
+          </div>
+        </section>
+
+        <div id="wrapper" className="home-main">
+          {showFallback ? null : <FeaturedStrip pieces={pieces} />}
+
+          <div id="work" className="home-gallery" ref={galleryRef}>
+            {galleryReady ? (
+              <Suspense fallback={<GridSnapshot />}>
+                <PublishedGallery excludeFeaturedWhenUnfiltered headingHidden />
+              </Suspense>
+            ) : (
+              <GridSnapshot />
             )}
-          </section>
+          </div>
+
+          <HowItWorks />
+          <Pricing pricing={content.pricing} />
+          <div className="home-request">
+            <Policies policies={content.policies} />
+            <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
+              <h2 id="start-heading">Start your tattoo</h2>
+              {formReady ? (
+                <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
+                  <IntakeForm />
+                </Suspense>
+              ) : (
+                <p className="work-note">
+                  Or message Clyde on{' '}
+                  <a
+                    href="https://ig.me/m/lyfetattooos"
+                    onClick={() =>
+                      trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
+                    }
+                  >
+                    Instagram @lyfetattooos
+                  </a>
+                  .
+                </p>
+              )}
+            </section>
+          </div>
         </div>
       </main>
       <Footer />
