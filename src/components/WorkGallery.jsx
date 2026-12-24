@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { sizeLabel, slugify, styleLabel, workImageUrl } from '../lib/works';
+import {
+  placementGroupsFor,
+  readPlacementParam,
+  placementGroupKey,
+} from '../lib/placementGroups';
+import { slugify, styleLabel, workImageUrl } from '../lib/works';
 import './work.css';
 
 const WorkLightbox = lazy(() => import('./WorkLightbox'));
@@ -9,18 +14,6 @@ const PAGE_SIZE = 24;
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
 const FIRST_ROW = 4;
-const FILTERS = [
-  { key: 'series', label: 'Series', field: 'series', slug: true },
-  { key: 'style', label: 'Style', field: 'style', slug: false },
-  { key: 'placement', label: 'Placement', field: 'placement', slug: false },
-  { key: 'size', label: 'Size', field: 'size', slug: false },
-];
-
-function chipLabel(group, value) {
-  if (group.key === 'style') return styleLabel(value);
-  if (group.key === 'size') return sizeLabel(value);
-  return value;
-}
 
 function distinctValues(works, field) {
   return [...new Set(works.map((work) => work[field]).filter(Boolean))].sort((a, b) =>
@@ -28,49 +21,57 @@ function distinctValues(works, field) {
   );
 }
 
-function paramValue(group, value) {
-  return group.slug ? slugify(value) : value;
+function seriesParam(value) {
+  return slugify(value);
 }
 
-function matchedValue(works, group, param) {
+function matchedSeries(works, param) {
   if (!param) return '';
-  const values = distinctValues(works, group.field);
-  const found = values.find((value) => paramValue(group, value) === param);
+  const found = distinctValues(works, 'series').find((value) => seriesParam(value) === param);
   return found || '';
 }
 
-function WorkGallery({ works }) {
+function matchedStyle(works, param) {
+  if (!param) return '';
+  const values = distinctValues(works, 'style');
+  return values.includes(param) ? param : '';
+}
+
+function WorkGallery({ works, excludeFeaturedWhenUnfiltered = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openIndex, setOpenIndex] = useState(null);
   const triggerRef = useRef(null);
 
-  const groups = useMemo(
-    () =>
-      FILTERS.map((group) => ({
-        ...group,
-        values: distinctValues(works, group.field),
-      })).filter((group) => group.values.length >= 2),
-    [works]
-  );
+  const seriesValues = useMemo(() => distinctValues(works, 'series'), [works]);
+  const styleValues = useMemo(() => distinctValues(works, 'style'), [works]);
+  const placementGroups = useMemo(() => placementGroupsFor(works), [works]);
 
-  const selected = useMemo(() => {
-    const next = {};
-    groups.forEach((group) => {
-      next[group.key] = matchedValue(works, group, searchParams.get(group.key) || '');
-    });
-    return next;
-  }, [groups, searchParams, works]);
+  const selectedSeries = matchedSeries(works, searchParams.get('series') || '');
+  const selectedStyle = matchedStyle(works, searchParams.get('style') || '');
+  const selectedPlacement = readPlacementParam(searchParams.get('placement') || '');
+  const placementOk = placementGroups.some((group) => group.key === selectedPlacement)
+    ? selectedPlacement
+    : '';
+  const filterActive = Boolean(selectedSeries || selectedStyle || placementOk);
 
   const filtered = useMemo(
     () =>
-      works.filter((work) =>
-        groups.every((group) => {
-          const value = selected[group.key];
-          return !value || work[group.field] === value;
-        })
-      ),
-    [groups, selected, works]
+      works.filter((work) => {
+        if (excludeFeaturedWhenUnfiltered && !filterActive && work.is_featured) return false;
+        if (selectedSeries && work.series !== selectedSeries) return false;
+        if (selectedStyle && work.style !== selectedStyle) return false;
+        if (placementOk && placementGroupKey(work.placement) !== placementOk) return false;
+        return true;
+      }),
+    [
+      works,
+      excludeFeaturedWhenUnfiltered,
+      filterActive,
+      selectedSeries,
+      selectedStyle,
+      placementOk,
+    ]
   );
 
   const shown = filtered.slice(0, visibleCount);
@@ -91,7 +92,10 @@ function WorkGallery({ works }) {
 
   function clearFilters() {
     const next = new URLSearchParams(searchParams);
-    FILTERS.forEach((group) => next.delete(group.key));
+    next.delete('series');
+    next.delete('style');
+    next.delete('placement');
+    next.delete('size');
     setSearchParams(next);
   }
 
@@ -113,35 +117,79 @@ function WorkGallery({ works }) {
     });
   }
 
+  const countLabel =
+    filtered.length === 1 ? 'Showing 1 piece' : `Showing ${filtered.length} pieces`;
+
   return (
     <section className="work-gallery">
       <h2>The work</h2>
-      {groups.map((group) => (
-        <div className="work-group" key={group.key}>
-          <p>{group.label}</p>
-          <div className="work-chips">
+
+      {seriesValues.length >= 2 ? (
+        <div className="work-group">
+          <p>Series</p>
+          <div className="work-chips work-series-chips">
             <button
               type="button"
               className="work-chip"
-              aria-pressed={!selected[group.key]}
-              onClick={() => setFilter(group.key, '')}
+              aria-pressed={!selectedSeries}
+              onClick={() => setFilter('series', '')}
             >
               All
             </button>
-            {group.values.map((value) => (
+            {seriesValues.map((value) => (
               <button
                 key={value}
                 type="button"
                 className="work-chip"
-                aria-pressed={selected[group.key] === value}
-                onClick={() => setFilter(group.key, paramValue(group, value))}
+                aria-pressed={selectedSeries === value}
+                onClick={() => setFilter('series', seriesParam(value))}
               >
-                {chipLabel(group, value)}
+                {value}
               </button>
             ))}
           </div>
         </div>
-      ))}
+      ) : null}
+
+      {styleValues.length >= 2 || placementGroups.length >= 1 || filterActive ? (
+        <div className="work-selects">
+          {styleValues.length >= 2 ? (
+            <label className="work-select">
+              Style
+              <select
+                value={selectedStyle}
+                onChange={(event) => setFilter('style', event.target.value)}
+              >
+                <option value="">All styles</option>
+                {styleValues.map((value) => (
+                  <option key={value} value={value}>
+                    {styleLabel(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {placementGroups.length >= 1 ? (
+            <label className="work-select">
+              Placement
+              <select
+                value={placementOk}
+                onChange={(event) => setFilter('placement', event.target.value)}
+              >
+                <option value="">All placements</option>
+                {placementGroups.map((group) => (
+                  <option key={group.key} value={group.key}>
+                    {group.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <button type="button" className="work-clear" onClick={clearFilters}>
+            Clear filters
+          </button>
+        </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <div className="work-empty">
@@ -152,6 +200,7 @@ function WorkGallery({ works }) {
         </div>
       ) : (
         <>
+          <p className="work-count">{countLabel}</p>
           <div className="work-grid">
             {shown.map((work, index) => (
               <button

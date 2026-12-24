@@ -11,7 +11,6 @@ const PublishedGallery = lazy(() => import('./PublishedGallery'));
 const IntakeForm = lazy(() => import('./IntakeForm'));
 const SNAPSHOT = Array.isArray(featuredSnapshot?.pieces) ? featuredSnapshot.pieces : [];
 const CONTENT_SNAPSHOT = contentSnapshot && typeof contentSnapshot === 'object' ? contentSnapshot : {};
-const HERO_SLOTS = [0, 1, 2, 3];
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
 
@@ -152,23 +151,20 @@ function Home() {
             </p>
           ) : (
             <div className="hero-pieces">
-              {HERO_SLOTS.map((index) => {
-                const piece = pieces[index];
-                return (
-                  <div className="work-tile" key={index}>
-                    {piece?.thumb_url ? (
-                      <img
-                        src={piece.thumb_url}
-                        alt={piece.alt_text || piece.title || 'Tattoo'}
-                        width={TILE_WIDTH}
-                        height={TILE_HEIGHT}
-                        fetchPriority={index === 0 ? 'high' : undefined}
-                        loading="eager"
-                      />
-                    ) : null}
+              {pieces.slice(0, 8).map((piece, index) =>
+                piece?.thumb_url ? (
+                  <div className="work-tile" key={piece.id || index}>
+                    <img
+                      src={piece.thumb_url}
+                      alt={piece.alt_text || piece.title || 'Tattoo'}
+                      width={TILE_WIDTH}
+                      height={TILE_HEIGHT}
+                      fetchPriority={index === 0 ? 'high' : undefined}
+                      loading="eager"
+                    />
                   </div>
-                );
-              })}
+                ) : null
+              )}
             </div>
           )}
         </section>
@@ -176,7 +172,7 @@ function Home() {
         <div id="work" className="home-gallery" ref={galleryRef}>
           {galleryReady ? (
             <Suspense fallback={null}>
-              <PublishedGallery />
+              <PublishedGallery excludeFeaturedWhenUnfiltered />
             </Suspense>
           ) : null}
         </div>

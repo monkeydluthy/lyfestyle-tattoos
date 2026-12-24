@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { fetchPublishedWorks } from '../lib/works';
 import { processPhoto } from '../admin/processPhoto';
 import { STYLE_OPTIONS, SIZE_OPTIONS } from '../admin/options';
+import { REPLY_TIME } from '../lib/siteConfig';
 import { trackEvent } from '../utils/analytics';
 import './intake.css';
 
@@ -314,35 +315,40 @@ function IntakeForm() {
   const text = (type, extra = {}) => (props) => <input type={type} {...extra} {...props} />;
 
   return (
+    <div className="intake-layout">
     <form className="intake-form" onSubmit={handleSubmit} noValidate>
       <p className="intake-lead">
         Tell Clyde about the tattoo you want. Required fields are marked.
       </p>
 
-      {field('name', 'Name (required)', text('text', { autoComplete: 'name' }))}
-      {field('email', 'Email (required)', text('email', { autoComplete: 'email', inputMode: 'email' }))}
+      <div className="intake-row">
+        {field('name', 'Name (required)', text('text', { autoComplete: 'name' }))}
+        {field('email', 'Email (required)', text('email', { autoComplete: 'email', inputMode: 'email' }))}
+      </div>
       {field(
         'idea',
         'Your idea (required)',
         (props) => <textarea rows={5} {...props} />,
         'What it is, any character or series, and how you picture it.'
       )}
-      {field(
-        'placement',
-        'Placement (required)',
-        text('text'),
-        'Where on your body. Example: left forearm.'
-      )}
-      {field('size', 'Size (required)', (props) => (
-        <select {...props}>
-          <option value="">Choose a size</option>
-          {SIZE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      ))}
+      <div className="intake-row">
+        {field(
+          'placement',
+          'Placement (required)',
+          text('text'),
+          'Where on your body. Example: left forearm.'
+        )}
+        {field('size', 'Size (required)', (props) => (
+          <select {...props}>
+            <option value="">Choose a size</option>
+            {SIZE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ))}
+      </div>
 
       <fieldset className="intake-optional">
         <legend>Optional</legend>
@@ -452,6 +458,16 @@ function IntakeForm() {
         .
       </p>
     </form>
+    <aside className="intake-next">
+      <h3>What happens next</h3>
+      <ol>
+        <li>Clyde reviews your request and replies {REPLY_TIME}.</li>
+        <li>You get a quote and timing.</li>
+        <li>A deposit locks your date.</li>
+        <li>You can add reference photos.</li>
+      </ol>
+    </aside>
+    </div>
   );
 }
 
