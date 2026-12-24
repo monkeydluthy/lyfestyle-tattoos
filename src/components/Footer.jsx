@@ -56,13 +56,12 @@ function Footer() {
           }}
         >
           <a
-            className="footer-social"
             href="https://www.instagram.com/lyfetattooos/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram @lyfetattooos"
           >
             <FontAwesomeIcon icon={faInstagram} size="lg" />
+            <span>Instagram @lyfetattooos</span>
           </a>
           <a
             className="footer-social"

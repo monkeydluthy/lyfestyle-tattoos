@@ -252,11 +252,12 @@
 .policy-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   height: 100%;
   border: 1px solid var(--accent-bg);
   border-radius: 8px;
   background: var(--secondary-bg);
-  padding: 1rem;
+  padding: 1.4rem;
 }
 
 .policy-card h3 {
@@ -392,5 +393,29 @@
 @media (min-width: 1000px) {
   .home-request {
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    align-items: stretch;
+  }
+
+  .home-request #policies {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .home-request #policies h2 {
+    flex: 0 0 auto;
+    margin: 0 0 0.75rem;
+  }
+
+  .home-request .policy-list {
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    min-height: 0;
+  }
+
+  .intake {
+    height: 100%;
   }
 }
