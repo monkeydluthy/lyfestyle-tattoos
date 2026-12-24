@@ -30,25 +30,23 @@ function AboutClyde() {
   return (
     <section className="about-clyde" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About Clyde</h2>
-      <div className={`about-clyde-card${photo ? ' has-photo' : ''}`}>
+      <div className="about-clyde-card">
+        <p className="about-clyde-name">Clyde Wint</p>
+        <a
+          className="about-clyde-handle"
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener"
+        >
+          {INSTAGRAM_HANDLE}
+        </a>
+        {ABOUT_BODY.map((paragraph) => (
+          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        ))}
         {photo ? <AboutPhoto photo={photo} /> : null}
-        <div className="about-clyde-copy">
-          <p className="about-clyde-name">Clyde Wint</p>
-          <a
-            className="about-clyde-handle"
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener"
-          >
-            {INSTAGRAM_HANDLE}
-          </a>
-          {ABOUT_BODY.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-          ))}
-          <a className="hero-primary" href="#start">
-            Start Your Tattoo
-          </a>
-        </div>
+        <a className="hero-primary" href="#start">
+          Start Your Tattoo
+        </a>
       </div>
     </section>
   );

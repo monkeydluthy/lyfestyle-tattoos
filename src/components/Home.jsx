@@ -218,23 +218,25 @@ function Home() {
           </div>
           <div className="public-hero-overlay" />
           <div className="public-hero-inner">
-            <h1>
-              Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
-              <br className="hero-break" /> in Brandon and Tampa.
-            </h1>
-            <p className="hero-sub">
-              Custom tattoos by Clyde Wint in Brandon, serving Tampa. Clyde specializes
-              in anime and pop-culture work, from Dragon Ball, Naruto and One Piece to
-              original designs drawn from your idea. Browse the work below, then send
-              your idea. Clyde replies {REPLY_TIME}.
-            </p>
-            <div className="hero-actions">
-              <a className="hero-primary" href="#start">
-                Start Your Tattoo
-              </a>
-              <a className="hero-secondary" href="#work">
-                See the work
-              </a>
+            <div className="public-hero-box">
+              <h1>
+                Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
+                <br className="hero-break" /> in Brandon and Tampa.
+              </h1>
+              <p className="hero-sub">
+                Custom tattoos by Clyde Wint in Brandon, serving Tampa. Clyde specializes
+                in anime and pop-culture work, from Dragon Ball, Naruto and One Piece to
+                original designs drawn from your idea. Browse the work below, then send
+                your idea. Clyde replies {REPLY_TIME}.
+              </p>
+              <div className="hero-actions">
+                <a className="hero-primary" href="#start">
+                  Start Your Tattoo
+                </a>
+                <a className="hero-secondary" href="#work">
+                  See the work
+                </a>
+              </div>
             </div>
             {showFallback ? (
               <p className="work-note">

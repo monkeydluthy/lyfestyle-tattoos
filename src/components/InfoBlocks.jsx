@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 const STEPS = [
   'Send your idea and reference photos.',
   'Clyde reviews it and replies with a quote and timing.',
@@ -13,34 +11,11 @@ function formatMinimum(value) {
   return `$${number.toLocaleString('en-US')}`;
 }
 
-function splitFirstSentence(text) {
-  const body = String(text || '').trim();
-  const match = body.match(/^(.+?[.!?])(?:\s+)([\s\S]+)$/);
-  if (!match) return { first: body, rest: '' };
-  return { first: match[1], rest: match[2].trim() };
-}
-
 function PolicyCard({ title, body }) {
-  const { first, rest } = splitFirstSentence(body);
-  const [open, setOpen] = useState(false);
-
   return (
     <article className="policy-card">
       <h3>{title}</h3>
-      <p>
-        {first}
-        {open && rest ? ` ${rest}` : ''}
-      </p>
-      {rest ? (
-        <button
-          type="button"
-          className="policy-more"
-          aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-        >
-          {open ? 'Read less' : 'Read more'}
-        </button>
-      ) : null}
+      {body ? <p>{body}</p> : null}
     </article>
   );
 }
