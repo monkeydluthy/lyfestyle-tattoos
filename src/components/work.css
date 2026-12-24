@@ -334,7 +334,7 @@
 @media (min-width: 760px) {
   .about-clyde-card.has-photo {
     flex-direction: row;
-    align-items: stretch;
+    align-items: center;
     gap: 32px;
   }
 
