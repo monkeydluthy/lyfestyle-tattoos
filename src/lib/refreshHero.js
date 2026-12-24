@@ -9,6 +9,7 @@ export async function loadHeroPieces() {
     title: work.title || '',
     alt_text: work.alt_text || '',
     thumb_url: workImageUrl(work.thumb_path),
+    image_url: workImageUrl(work.image_path),
     sort_order: work.sort_order ?? 0,
   }));
   return { pieces, failed: false };

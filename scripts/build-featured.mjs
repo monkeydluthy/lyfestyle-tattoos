@@ -24,6 +24,7 @@ function mapPiece(work) {
     title: work.title || '',
     alt_text: work.alt_text || '',
     thumb_url: work.thumb_path ? publicThumbUrl(url, work.thumb_path) : '',
+    image_url: work.image_path ? publicThumbUrl(url, work.image_path) : '',
     sort_order: work.sort_order ?? 0,
   };
 }

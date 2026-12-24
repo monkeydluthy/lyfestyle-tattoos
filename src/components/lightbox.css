@@ -1,0 +1,126 @@
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  background: rgba(0, 0, 0, 0.88);
+  color: var(--primary-text);
+}
+
+.lb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 92vw;
+  max-height: 86dvh;
+}
+
+.lb-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 92vw;
+  max-height: 86dvh;
+}
+
+.lb-photo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 92vw;
+  max-height: 86dvh;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.lb-stage:has(.lb-caption) .lb-photo,
+.lb-stage:has(.lb-caption) .lb-photo img {
+  max-height: calc(86dvh - 2.75rem);
+}
+
+.lb-caption {
+  margin: 0.65rem 0 0;
+  max-width: 92vw;
+  color: var(--primary-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.lb-close,
+.lb-nav {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lb-close {
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(0.5rem, env(safe-area-inset-right));
+}
+
+.lb-nav {
+  display: none;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lb-prev {
+  left: max(0.5rem, env(safe-area-inset-left));
+}
+
+.lb-next {
+  right: max(0.5rem, env(safe-area-inset-right));
+}
+
+.lb-close:focus-visible,
+.lb-nav:focus-visible {
+  outline: 2px solid var(--green-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 700px) {
+  .lb-nav {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lb {
+    animation: lb-fade 0.16s ease;
+  }
+}
+
+@keyframes lb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
