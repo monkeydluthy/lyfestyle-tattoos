@@ -15,6 +15,7 @@ function WorkGallery({
   excludeFeaturedWhenUnfiltered = false,
   headingHidden = false,
   eagerCount = FIRST_ROW,
+  priorityFirst = false,
 }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openIndex, setOpenIndex] = useState(null);
@@ -70,6 +71,7 @@ function WorkGallery({
                     alt={work.alt_text || work.title || 'Tattoo'}
                     width={TILE_WIDTH}
                     height={TILE_HEIGHT}
+                    fetchPriority={index === 0 && priorityFirst ? 'high' : undefined}
                     loading={index < eagerCount ? 'eager' : 'lazy'}
                   />
                 </button>

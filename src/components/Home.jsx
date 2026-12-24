@@ -33,6 +33,7 @@ function GridSnapshot() {
                 alt={piece.alt_text || piece.title || 'Tattoo'}
                 width={TILE_WIDTH}
                 height={TILE_HEIGHT}
+                fetchPriority={index === 0 ? 'high' : undefined}
                 loading={index < 4 ? 'eager' : 'lazy'}
               />
             </div>
@@ -208,7 +209,11 @@ function Home() {
         <div id="work" className="home-gallery" ref={galleryRef}>
           {galleryReady ? (
             <Suspense fallback={<GridSnapshot />}>
-              <PublishedGallery excludeFeaturedWhenUnfiltered headingHidden eagerCount={0} />
+              <PublishedGallery
+                excludeFeaturedWhenUnfiltered
+                headingHidden
+                priorityFirst
+              />
             </Suspense>
           ) : (
             <GridSnapshot />

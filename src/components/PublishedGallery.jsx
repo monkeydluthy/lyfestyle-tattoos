@@ -6,6 +6,7 @@ export default function PublishedGallery({
   excludeFeaturedWhenUnfiltered = false,
   headingHidden = false,
   eagerCount,
+  priorityFirst = false,
 }) {
   const { works, status } = usePublishedWorks();
 
@@ -32,6 +33,7 @@ export default function PublishedGallery({
       excludeFeaturedWhenUnfiltered={excludeFeaturedWhenUnfiltered}
       headingHidden={headingHidden}
       eagerCount={eagerCount}
+      priorityFirst={priorityFirst}
     />
   );
 }
