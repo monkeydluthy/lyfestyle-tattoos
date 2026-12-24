@@ -538,8 +538,15 @@ footer a {
   gap: 0.5rem;
   transition: all 0.3s ease;
   padding: 0.5rem 1rem;
+  min-height: 44px;
   border-radius: 4px;
   border: 1px solid transparent;
+}
+
+footer a.footer-social {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.5rem;
 }
 
 footer a:hover {

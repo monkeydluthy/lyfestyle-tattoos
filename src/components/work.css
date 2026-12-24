@@ -123,7 +123,6 @@
   margin: 0 0 1rem;
 }
 
-.policy-more:focus-visible,
 .work-tile:focus-visible {
   outline: 2px solid var(--green-accent);
   outline-offset: 2px;
@@ -138,17 +137,28 @@
   color: var(--secondary-text);
 }
 
+.home-request {
+  display: grid;
+  gap: 2rem;
+  margin: 2rem 0;
+  align-items: start;
+}
+
+.home-request .info-block {
+  margin: 0;
+}
+
 .intake {
-  margin: 2rem auto;
+  margin: 0;
   padding: 1.25rem;
-  max-width: 560px;
+  min-width: 0;
   border: 1px solid var(--accent-bg);
   border-radius: 8px;
   background: var(--secondary-bg);
 }
 
 .intake h2 {
-  margin-bottom: 0.5rem;
+  margin: 0 0 1.25rem;
   font-size: 1.6rem;
 }
 
@@ -240,6 +250,9 @@
 }
 
 .policy-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   border: 1px solid var(--accent-bg);
   border-radius: 8px;
   background: var(--secondary-bg);
@@ -259,15 +272,29 @@
 }
 
 .policy-more {
-  margin-top: 0.75rem;
+  align-self: start;
+  margin-top: auto;
+  padding-top: 0.75rem;
   min-height: 44px;
-  padding: 0 0.2rem;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
   border: 0;
   background: transparent;
   color: var(--green-accent);
   font: inherit;
-  font-weight: 700;
+  font-weight: 400;
+  text-decoration: underline;
   cursor: pointer;
+}
+
+.policy-more:focus {
+  outline: none;
+}
+
+.policy-more:focus-visible {
+  outline: 2px solid var(--green-accent);
+  outline-offset: 2px;
 }
 
 .lightbox {
@@ -358,5 +385,12 @@
 
   .policy-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .home-request {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
   }
 }

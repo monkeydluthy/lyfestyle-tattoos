@@ -253,8 +253,8 @@ function IntakeForm() {
         name: values.name.trim(),
         email: values.email.trim(),
         idea: values.idea.trim(),
-        placement: values.placement.trim() || null,
-        size: values.size || null,
+        placement: values.placement.trim() || 'Not given',
+        size: values.size || 'Not given',
         reference_paths: paths,
         source: 'website',
       };

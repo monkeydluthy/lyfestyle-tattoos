@@ -182,29 +182,30 @@ function Home() {
 
         <HowItWorks />
         <Pricing pricing={content.pricing} />
-        <Policies policies={content.policies} />
-
-        <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
-          <h2 id="start-heading">Start your tattoo</h2>
-          {formReady ? (
-            <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
-              <IntakeForm />
-            </Suspense>
-          ) : (
-            <p className="work-note">
-              Or message Clyde on{' '}
-              <a
-                href="https://ig.me/m/lyfetattooos"
-                onClick={() =>
-                  trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
-                }
-              >
-                Instagram @lyfetattooos
-              </a>
-              .
-            </p>
-          )}
-        </section>
+        <div className="home-request">
+          <Policies policies={content.policies} />
+          <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
+            <h2 id="start-heading">Start your tattoo</h2>
+            {formReady ? (
+              <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
+                <IntakeForm />
+              </Suspense>
+            ) : (
+              <p className="work-note">
+                Or message Clyde on{' '}
+                <a
+                  href="https://ig.me/m/lyfetattooos"
+                  onClick={() =>
+                    trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
+                  }
+                >
+                  Instagram @lyfetattooos
+                </a>
+                .
+              </p>
+            )}
+          </section>
+        </div>
       </main>
       <Footer />
     </div>
