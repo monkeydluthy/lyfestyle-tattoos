@@ -2,7 +2,10 @@ import WorkGallery from './WorkGallery';
 import { usePublishedWorks } from '../lib/works';
 import { trackEvent } from '../utils/analytics';
 
-export default function PublishedGallery({ excludeFeaturedWhenUnfiltered = false }) {
+export default function PublishedGallery({
+  excludeFeaturedWhenUnfiltered = false,
+  headingHidden = false,
+}) {
   const { works, status } = usePublishedWorks();
 
   if (status !== 'ready' || works.length === 0) {
@@ -23,6 +26,10 @@ export default function PublishedGallery({ excludeFeaturedWhenUnfiltered = false
   }
 
   return (
-    <WorkGallery works={works} excludeFeaturedWhenUnfiltered={excludeFeaturedWhenUnfiltered} />
+    <WorkGallery
+      works={works}
+      excludeFeaturedWhenUnfiltered={excludeFeaturedWhenUnfiltered}
+      headingHidden={headingHidden}
+    />
   );
 }

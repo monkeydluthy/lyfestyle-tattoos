@@ -9,7 +9,11 @@ const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
 const FIRST_ROW = 4;
 
-function WorkGallery({ works, excludeFeaturedWhenUnfiltered = false }) {
+function WorkGallery({
+  works,
+  excludeFeaturedWhenUnfiltered = false,
+  headingHidden = false,
+}) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openIndex, setOpenIndex] = useState(null);
   const triggerRef = useRef(null);
@@ -41,7 +45,7 @@ function WorkGallery({ works, excludeFeaturedWhenUnfiltered = false }) {
 
   return (
     <section className="work-gallery">
-      <h2>The work</h2>
+      <h2 className={headingHidden ? 'visually-hidden' : undefined}>The work</h2>
 
       {filtered.length === 0 ? (
         <p className="work-empty">No pieces to show yet.</p>
