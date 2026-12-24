@@ -5,8 +5,11 @@ import contentSnapshot from '../generated/content.json';
 import SEO from './SEO';
 import Footer from './Footer';
 import FeaturedStrip from './FeaturedStrip';
+import AboutClyde from './AboutClyde';
+import ClientReviews from './ClientReviews';
 import { HowItWorks, Pricing, Policies } from './InfoBlocks';
 import { GRID_SIZES, thumbSrcSet } from '../lib/thumbs';
+import { REPLY_TIME } from '../lib/siteConfig';
 import './work.css';
 
 const PublishedGallery = lazy(() => import('./PublishedGallery'));
@@ -55,6 +58,18 @@ function GridSnapshot() {
         )}
       </div>
     </section>
+  );
+}
+
+function HomeInfoStrip() {
+  return (
+    <div className="home-info-strip">
+      <ul>
+        <li>Brandon / Tampa, FL</li>
+        <li>Appointment only</li>
+        <li>Clyde replies {REPLY_TIME}</li>
+      </ul>
+    </div>
   );
 }
 
@@ -208,7 +223,10 @@ function Home() {
               <br className="hero-break" /> in Brandon and Tampa.
             </h1>
             <p className="hero-sub">
-              Appointment only. Send your idea, get a quote, lock your date with a deposit.
+              Custom tattoos by Clyde Wint in Brandon, serving Tampa. Clyde specializes
+              in anime and pop-culture work, from Dragon Ball, Naruto and One Piece to
+              original designs drawn from your idea. Browse the work below, then send
+              your idea. Clyde replies {REPLY_TIME}.
             </p>
             <div className="hero-actions">
               <a className="hero-primary" href="#start">
@@ -235,6 +253,8 @@ function Home() {
           </div>
         </section>
 
+        <HomeInfoStrip />
+
         <div id="wrapper" className="home-main">
           {showFallback ? null : <FeaturedStrip pieces={pieces} />}
 
@@ -247,6 +267,9 @@ function Home() {
               <GridSnapshot />
             )}
           </div>
+
+          <AboutClyde />
+          <ClientReviews />
 
           <HowItWorks />
           <Pricing pricing={content.pricing} />

@@ -3,14 +3,14 @@
   --hero-overlay-strong: 0.75;
   --hero-overlay-bottom: 0.32;
   --hero-saturate: 0.5;
-  --hero-gradient-mid: 42%;
+  --hero-gradient-mid: 50%;
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 62vh;
+  min-height: 70vh;
   overflow: hidden;
-  margin: 0 0 var(--section-space);
+  margin: 0;
   color: #fff;
 }
 
@@ -42,8 +42,8 @@
   background-color: rgba(20, 20, 20, var(--hero-overlay));
   background-image: linear-gradient(
     to bottom,
-    rgba(20, 20, 20, var(--hero-overlay-strong)) 0%,
-    rgba(20, 20, 20, var(--hero-overlay)) var(--hero-gradient-mid),
+    rgba(20, 20, 20, var(--hero-overlay-bottom)) 0%,
+    rgba(20, 20, 20, var(--hero-overlay-strong)) var(--hero-gradient-mid),
     rgba(20, 20, 20, var(--hero-overlay-bottom)) 100%
   );
   pointer-events: none;
@@ -78,21 +78,23 @@
 }
 
 .public-hero .hero-sub {
-  max-width: 36rem;
-  margin: 0 auto 1.35rem;
-  color: #f2f2f2;
-  font-size: 1rem;
-  line-height: 1.4;
+  max-width: 62ch;
+  margin: 0 auto 1.5rem;
+  color: #fff;
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  line-height: 1.45;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
 .hero-actions {
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 0.75rem;
-  margin-bottom: 0.65rem;
+  width: min(100%, 22rem);
+  margin: 0 auto 0.65rem;
 }
 
 .hero-primary,
@@ -178,7 +180,9 @@
 
 .home-main .info-block,
 .home-main .home-request,
-.home-main .work-gallery {
+.home-main .work-gallery,
+.home-main .about-clyde,
+.home-main .client-reviews {
   margin: 0;
 }
 
@@ -186,9 +190,173 @@
   padding: 0;
 }
 
+.home-gallery,
+#about,
+#reviews,
+#start {
+  scroll-margin-top: var(--header-offset);
+}
+
 .home-gallery {
   min-height: 86rem;
-  scroll-margin-top: var(--header-offset);
+}
+
+.home-info-strip {
+  width: 100%;
+  margin: 0 0 var(--section-space);
+  border-top: 1px solid var(--accent-bg);
+  border-bottom: 1px solid var(--accent-bg);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+
+.home-info-strip ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  list-style: none;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.7rem clamp(16px, 4vw, 32px);
+}
+
+.home-info-strip li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--secondary-text);
+}
+
+.home-info-strip li:nth-child(1) {
+  border-right: 1px solid var(--accent-bg);
+}
+
+.home-info-strip li:nth-child(3) {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--accent-bg);
+}
+
+.about-clyde h2,
+.client-reviews h2 {
+  margin: 0 0 var(--heading-space);
+  font-size: 1.6rem;
+}
+
+.about-clyde-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-clyde-card.has-photo {
+  max-width: 56rem;
+}
+
+.about-clyde-photo {
+  flex: 0 0 auto;
+  width: min(100%, 280px);
+}
+
+.about-clyde-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--secondary-bg);
+}
+
+.about-clyde-copy {
+  min-width: 0;
+}
+
+.about-clyde-name {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.about-clyde-handle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0.85rem;
+  color: var(--green-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-clyde-handle:hover {
+  text-decoration: underline;
+}
+
+.about-clyde-handle:focus-visible {
+  outline: 2px solid var(--green-accent);
+  outline-offset: 2px;
+}
+
+.about-clyde-copy p {
+  margin: 0 0 0.9rem;
+  color: var(--secondary-text);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.about-clyde-copy .hero-primary {
+  margin-top: 0.35rem;
+}
+
+.reviews-track {
+  display: flex;
+  gap: var(--tile-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reviews-track::-webkit-scrollbar {
+  display: none;
+}
+
+.review-card {
+  flex: 0 0 78%;
+  min-width: 0;
+  scroll-snap-align: start;
+  padding: 1.15rem 1rem;
+  border: 1px solid var(--accent-bg);
+  border-radius: 8px;
+  background: var(--secondary-bg);
+}
+
+.review-stars {
+  margin: 0 0 0.4rem;
+  color: #e0b84a;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.review-name {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.review-text {
+  margin: 0.5rem 0 0;
+  color: var(--secondary-text);
+  line-height: 1.45;
 }
 
 .work-gallery {
@@ -510,23 +678,66 @@
   right: 0.25rem;
 }
 
+@media (min-width: 480px) {
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+  }
+}
+
 @media (min-width: 700px) {
   .hero-break {
     display: inline;
   }
 
-  .public-hero-inner {
+  .home-info-strip ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .home-info-strip li {
+    min-height: 0;
+    padding: 0.2rem 0.75rem;
+  }
+
+  .home-info-strip li:nth-child(2) {
+    border-right: 1px solid var(--accent-bg);
+  }
+
+  .home-info-strip li:nth-child(3) {
+    grid-column: auto;
+    border-top: 0;
+  }
+
+  .about-clyde-card.has-photo {
+    flex-direction: row;
+    align-items: center;
     text-align: left;
   }
 
-  .public-hero h1,
-  .public-hero .hero-sub {
-    margin-left: 0;
-    margin-right: 0;
+  .about-clyde-card.has-photo .about-clyde-photo {
+    flex: 0 0 280px;
+    width: 280px;
   }
 
-  .hero-actions {
-    justify-content: flex-start;
+  .about-clyde-card.has-photo .about-clyde-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reviews-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .review-card {
+    flex: none;
   }
 
   .steps {
@@ -561,7 +772,11 @@
 
 @media (min-width: 1000px) {
   .public-hero {
-    min-height: max(70vh, 460px);
+    min-height: max(82vh, 520px);
+  }
+
+  .reviews-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .public-hero-media img {
