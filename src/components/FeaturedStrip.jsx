@@ -5,7 +5,6 @@ import { FEATURED_SIZES, thumbSrcSet } from '../lib/thumbs';
 
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
-const EAGER_COUNT = 4;
 
 function FeaturedStrip({ pieces }) {
   const trackRef = useRef(null);
@@ -67,8 +66,7 @@ function FeaturedStrip({ pieces }) {
                 alt={piece.alt_text || piece.title || 'Tattoo'}
                 width={TILE_WIDTH}
                 height={TILE_HEIGHT}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                loading={index < EAGER_COUNT ? 'eager' : 'lazy'}
+                loading="lazy"
               />
             </div>
           ) : null
