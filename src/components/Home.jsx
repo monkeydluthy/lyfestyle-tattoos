@@ -6,12 +6,42 @@ import SEO from './SEO';
 import Footer from './Footer';
 import FeaturedStrip from './FeaturedStrip';
 import { HowItWorks, Pricing, Policies } from './InfoBlocks';
+import { GRID_SIZES, thumbSrcSet } from '../lib/thumbs';
 import './work.css';
 
 const PublishedGallery = lazy(() => import('./PublishedGallery'));
 const IntakeForm = lazy(() => import('./IntakeForm'));
 const SNAPSHOT = Array.isArray(featuredSnapshot?.pieces) ? featuredSnapshot.pieces : [];
+const GRID_SNAPSHOT = Array.isArray(featuredSnapshot?.grid) ? featuredSnapshot.grid : [];
 const CONTENT_SNAPSHOT = contentSnapshot && typeof contentSnapshot === 'object' ? contentSnapshot : {};
+const TILE_WIDTH = 360;
+const TILE_HEIGHT = 480;
+
+function GridSnapshot() {
+  if (GRID_SNAPSHOT.length === 0) return null;
+  return (
+    <section className="work-gallery">
+      <h2 className="visually-hidden">The work</h2>
+      <div className="work-grid">
+        {GRID_SNAPSHOT.map((piece, index) =>
+          piece?.thumb_url ? (
+            <div className="work-tile" key={piece.id || index}>
+              <img
+                src={piece.thumb_url}
+                srcSet={thumbSrcSet(piece.thumb_url)}
+                sizes={GRID_SIZES}
+                alt={piece.alt_text || piece.title || 'Tattoo'}
+                width={TILE_WIDTH}
+                height={TILE_HEIGHT}
+                loading={index < 4 ? 'eager' : 'lazy'}
+              />
+            </div>
+          ) : null
+        )}
+      </div>
+    </section>
+  );
+}
 
 function samePieces(left, right) {
   if (left.length !== right.length) return false;
@@ -91,15 +121,34 @@ function Home() {
       started = true;
       setGalleryReady(true);
     };
-    const observer = new IntersectionObserver(
+    let idleId = 0;
+    let timer = 0;
+    let observer;
+    if (GRID_SNAPSHOT.length > 0) {
+      const afterLoad = () => {
+        if (typeof window.requestIdleCallback === 'function') {
+          idleId = window.requestIdleCallback(start, { timeout: 2500 });
+        } else {
+          timer = window.setTimeout(start, 2500);
+        }
+      };
+      if (document.readyState === 'complete') afterLoad();
+      else window.addEventListener('load', afterLoad, { once: true });
+      return () => {
+        window.removeEventListener('load', afterLoad);
+        if (idleId && typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleId);
+        }
+        if (timer) window.clearTimeout(timer);
+      };
+    }
+    observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) start();
       },
       { rootMargin: '600px' }
     );
     observer.observe(node);
-    let idleId = 0;
-    let timer = 0;
     if (typeof window.requestIdleCallback === 'function') {
       idleId = window.requestIdleCallback(start, { timeout: 2000 });
     } else {
@@ -158,10 +207,12 @@ function Home() {
 
         <div id="work" className="home-gallery" ref={galleryRef}>
           {galleryReady ? (
-            <Suspense fallback={null}>
-              <PublishedGallery excludeFeaturedWhenUnfiltered headingHidden />
+            <Suspense fallback={<GridSnapshot />}>
+              <PublishedGallery excludeFeaturedWhenUnfiltered headingHidden eagerCount={0} />
             </Suspense>
-          ) : null}
+          ) : (
+            <GridSnapshot />
+          )}
         </div>
 
         <HowItWorks />

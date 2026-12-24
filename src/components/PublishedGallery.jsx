@@ -5,6 +5,7 @@ import { trackEvent } from '../utils/analytics';
 export default function PublishedGallery({
   excludeFeaturedWhenUnfiltered = false,
   headingHidden = false,
+  eagerCount,
 }) {
   const { works, status } = usePublishedWorks();
 
@@ -30,6 +31,7 @@ export default function PublishedGallery({
       works={works}
       excludeFeaturedWhenUnfiltered={excludeFeaturedWhenUnfiltered}
       headingHidden={headingHidden}
+      eagerCount={eagerCount}
     />
   );
 }

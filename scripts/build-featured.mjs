@@ -11,9 +11,21 @@ const outFile = path.resolve('src/generated/featured.json');
 const FIELDS =
   'id,title,image_path,thumb_path,alt_text,series,character_name,style,placement,size,sort_order,is_featured,created_at';
 
-function write(pieces) {
+function write(payload) {
+  const pieces = Array.isArray(payload) ? payload : payload.pieces || [];
+  const grid = Array.isArray(payload) ? [] : payload.grid || [];
   mkdirSync(path.dirname(outFile), { recursive: true });
-  writeFileSync(outFile, `${JSON.stringify({ pieces }, null, 2)}\n`);
+  writeFileSync(outFile, `${JSON.stringify({ pieces, grid }, null, 2)}\n`);
+}
+
+function mapPiece(work) {
+  return {
+    id: work.id,
+    title: work.title || '',
+    alt_text: work.alt_text || '',
+    thumb_url: work.thumb_path ? publicThumbUrl(url, work.thumb_path) : '',
+    sort_order: work.sort_order ?? 0,
+  };
 }
 
 const contentFile = path.resolve('src/generated/content.json');
@@ -87,15 +99,11 @@ async function main() {
     if (!response.ok) throw new Error(`works request failed (${response.status})`);
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('works response was not a list');
-    const pieces = heroPieces(rows).map((work) => ({
-      id: work.id,
-      title: work.title || '',
-      alt_text: work.alt_text || '',
-      thumb_url: work.thumb_path ? publicThumbUrl(url, work.thumb_path) : '',
-      sort_order: work.sort_order ?? 0,
-    }));
-    write(pieces);
-    console.log(`Featured snapshot wrote ${pieces.length} pieces.`);
+    const pieces = heroPieces(rows).map(mapPiece);
+    const used = new Set(pieces.map((piece) => piece.id));
+    const grid = rows.filter((work) => !used.has(work.id)).slice(0, 4).map(mapPiece);
+    write({ pieces, grid });
+    console.log(`Featured snapshot wrote ${pieces.length} pieces and ${grid.length} grid thumbs.`);
   } catch (error) {
     console.warn(`Featured snapshot unavailable (${error.message}). Writing an empty snapshot.`);
     write([]);

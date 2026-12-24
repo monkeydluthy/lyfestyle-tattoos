@@ -148,6 +148,24 @@ function readOverrides() {
   }
 }
 
+function keepFirstFeaturedPreload(html) {
+  const high = html.match(
+    /<link rel="preload" as="image" fetchpriority="high" href="([^"]+)"/i
+  );
+  const featuredHref = high ? high[1] : '';
+  let keptHigh = false;
+  return html.replace(/<link rel="preload" as="image"[^>]*>/gi, (tag) => {
+    if (/lyfestyle-logo/i.test(tag)) return tag;
+    if (featuredHref && tag.includes(featuredHref)) {
+      if (keptHigh) return '';
+      keptHigh = true;
+      return tag;
+    }
+    if (/portfolio-media|supabase\.co/i.test(tag)) return '';
+    return tag;
+  });
+}
+
 export function writeSeoPages(outDir, renderPage) {
   const index = readFileSync(path.join(outDir, 'index.html'), 'utf8');
   // seo/titles.json is the SEO pod's inbox: {"/path": {title, description}}; {} = no change.
@@ -160,6 +178,7 @@ export function writeSeoPages(outDir, renderPage) {
         `<div id="root">${markup}</div>`
       );
     }
+    html = keepFirstFeaturedPreload(html);
     const dest = path.join(outDir, page.out);
     mkdirSync(path.dirname(dest), { recursive: true });
     writeFileSync(dest, html);

@@ -9,7 +9,7 @@ const contentPath = path.resolve('src/generated/content.json');
 function ensureSnapshot() {
   mkdirSync(path.dirname(snapshotPath), { recursive: true });
   if (!existsSync(snapshotPath)) {
-    writeFileSync(snapshotPath, `${JSON.stringify({ pieces: [] }, null, 2)}\n`);
+    writeFileSync(snapshotPath, `${JSON.stringify({ pieces: [], grid: [] }, null, 2)}\n`);
   }
   if (!existsSync(contentPath)) {
     writeFileSync(contentPath, `${JSON.stringify({}, null, 2)}\n`);

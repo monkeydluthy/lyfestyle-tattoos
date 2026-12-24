@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { FEATURED_SIZES, thumbSrcSet } from '../lib/thumbs';
 
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
@@ -61,6 +62,8 @@ function FeaturedStrip({ pieces }) {
             <div className="work-tile" key={piece.id || index}>
               <img
                 src={piece.thumb_url}
+                srcSet={thumbSrcSet(piece.thumb_url)}
+                sizes={FEATURED_SIZES}
                 alt={piece.alt_text || piece.title || 'Tattoo'}
                 width={TILE_WIDTH}
                 height={TILE_HEIGHT}

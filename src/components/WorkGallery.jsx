@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { workImageUrl } from '../lib/works';
+import { GRID_SIZES, thumbSrcSet } from '../lib/thumbs';
 import './work.css';
 
 const WorkLightbox = lazy(() => import('./WorkLightbox'));
@@ -13,6 +14,7 @@ function WorkGallery({
   works,
   excludeFeaturedWhenUnfiltered = false,
   headingHidden = false,
+  eagerCount = FIRST_ROW,
 }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openIndex, setOpenIndex] = useState(null);
@@ -52,23 +54,27 @@ function WorkGallery({
       ) : (
         <>
           <div className="work-grid">
-            {shown.map((work, index) => (
-              <button
-                key={work.id}
-                type="button"
-                className="work-tile"
-                onClick={(event) => openAt(index, event.currentTarget)}
-              >
-                <img
-                  src={workImageUrl(work.thumb_path)}
-                  alt={work.alt_text || work.title || 'Tattoo'}
-                  width={TILE_WIDTH}
-                  height={TILE_HEIGHT}
-                  loading={index < FIRST_ROW ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                />
-              </button>
-            ))}
+            {shown.map((work, index) => {
+              const src = workImageUrl(work.thumb_path);
+              return (
+                <button
+                  key={work.id}
+                  type="button"
+                  className="work-tile"
+                  onClick={(event) => openAt(index, event.currentTarget)}
+                >
+                  <img
+                    src={src}
+                    srcSet={thumbSrcSet(src)}
+                    sizes={GRID_SIZES}
+                    alt={work.alt_text || work.title || 'Tattoo'}
+                    width={TILE_WIDTH}
+                    height={TILE_HEIGHT}
+                    loading={index < eagerCount ? 'eager' : 'lazy'}
+                  />
+                </button>
+              );
+            })}
           </div>
           {shown.length < filtered.length ? (
             <button
