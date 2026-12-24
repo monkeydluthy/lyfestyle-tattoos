@@ -64,20 +64,22 @@ function Footer() {
             <span>Instagram @lyfetattooos</span>
           </a>
           <a
+            className="footer-social"
             href="https://x.com/LyfestyleTattoo"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="X"
           >
             <FontAwesomeIcon icon={faXTwitter} size="lg" />
-            <span>X</span>
           </a>
           <a
+            className="footer-social"
             href="https://www.facebook.com/lyfestyletattoos/"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Facebook"
           >
             <FontAwesomeIcon icon={faFacebook} size="lg" />
-            <span>Facebook</span>
           </a>
           <Link to="/portfolio/">Portfolio</Link>
           <Link to="/#policies">Policies</Link>

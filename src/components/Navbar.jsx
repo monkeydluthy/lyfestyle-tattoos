@@ -62,7 +62,7 @@ function Navbar() {
         <div id="logo" className="desktop-only">
           <Link to="/" onClick={closeMenu}>
             <img
-              src="/resources/images/lyfestyle-logo.jpeg"
+              src="/resources/images/lyfestyle-logo.png"
               alt="Lyfestyle Tattoos home"
               width={320}
               height={42}

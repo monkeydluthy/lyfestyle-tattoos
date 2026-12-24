@@ -27,6 +27,11 @@
   to = "/"
   status = 302
 
+[[redirects]]
+  from = "/contact"
+  to = "/#start"
+  status = 301
+
 # SPA fallback so /about and /portfolio work on refresh or direct visit
 [[redirects]]
   from = "/*"

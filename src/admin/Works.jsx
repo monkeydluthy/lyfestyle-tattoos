@@ -12,7 +12,7 @@ import './works.css';
 
 const PUBLISH_MESSAGE = 'Add alt text and a style before publishing.';
 const FEATURED_WARNING =
-  'The homepage shows four featured pieces. You can still mark this one.';
+  'The homepage shows eight featured pieces. You can still mark this one.';
 const CONFIRM_PREFIX = '[CONFIRM]';
 
 function blank(value) {

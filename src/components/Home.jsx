@@ -11,7 +11,6 @@ const PublishedGallery = lazy(() => import('./PublishedGallery'));
 const IntakeForm = lazy(() => import('./IntakeForm'));
 const SNAPSHOT = Array.isArray(featuredSnapshot?.pieces) ? featuredSnapshot.pieces : [];
 const CONTENT_SNAPSHOT = contentSnapshot && typeof contentSnapshot === 'object' ? contentSnapshot : {};
-const HERO_SLOTS = [0, 1, 2, 3];
 const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
 
@@ -125,7 +124,10 @@ function Home() {
       />
       <main id="wrapper">
         <section className="public-hero">
-          <h1>Custom anime and pop-culture tattoos in Brandon and Tampa.</h1>
+          <h1>
+            Custom anime and <span className="hero-nowrap">pop-culture</span> tattoos
+            <br className="hero-break" /> in Brandon and Tampa.
+          </h1>
           <p className="hero-sub">
             Appointment only. Send your idea, get a quote, lock your date with a deposit.
           </p>
@@ -152,23 +154,20 @@ function Home() {
             </p>
           ) : (
             <div className="hero-pieces">
-              {HERO_SLOTS.map((index) => {
-                const piece = pieces[index];
-                return (
-                  <div className="work-tile" key={index}>
-                    {piece?.thumb_url ? (
-                      <img
-                        src={piece.thumb_url}
-                        alt={piece.alt_text || piece.title || 'Tattoo'}
-                        width={TILE_WIDTH}
-                        height={TILE_HEIGHT}
-                        fetchPriority={index === 0 ? 'high' : undefined}
-                        loading="eager"
-                      />
-                    ) : null}
+              {pieces.slice(0, 8).map((piece, index) =>
+                piece?.thumb_url ? (
+                  <div className="work-tile" key={piece.id || index}>
+                    <img
+                      src={piece.thumb_url}
+                      alt={piece.alt_text || piece.title || 'Tattoo'}
+                      width={TILE_WIDTH}
+                      height={TILE_HEIGHT}
+                      fetchPriority={index === 0 ? 'high' : undefined}
+                      loading="eager"
+                    />
                   </div>
-                );
-              })}
+                ) : null
+              )}
             </div>
           )}
         </section>
@@ -176,36 +175,37 @@ function Home() {
         <div id="work" className="home-gallery" ref={galleryRef}>
           {galleryReady ? (
             <Suspense fallback={null}>
-              <PublishedGallery />
+              <PublishedGallery excludeFeaturedWhenUnfiltered />
             </Suspense>
           ) : null}
         </div>
 
         <HowItWorks />
         <Pricing pricing={content.pricing} />
-        <Policies policies={content.policies} />
-
-        <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
-          <h2 id="start-heading">Start your tattoo</h2>
-          {formReady ? (
-            <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
-              <IntakeForm />
-            </Suspense>
-          ) : (
-            <p className="work-note">
-              Or message Clyde on{' '}
-              <a
-                href="https://ig.me/m/lyfetattooos"
-                onClick={() =>
-                  trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
-                }
-              >
-                Instagram @lyfetattooos
-              </a>
-              .
-            </p>
-          )}
-        </section>
+        <div className="home-request">
+          <Policies policies={content.policies} />
+          <section className="intake" id="start" ref={startRef} aria-labelledby="start-heading">
+            <h2 id="start-heading">Start your tattoo</h2>
+            {formReady ? (
+              <Suspense fallback={<p className="work-note">Loading the request form.</p>}>
+                <IntakeForm />
+              </Suspense>
+            ) : (
+              <p className="work-note">
+                Or message Clyde on{' '}
+                <a
+                  href="https://ig.me/m/lyfetattooos"
+                  onClick={() =>
+                    trackEvent('booking_click', { destination: 'instagram_dm', location: 'form' })
+                  }
+                >
+                  Instagram @lyfetattooos
+                </a>
+                .
+              </p>
+            )}
+          </section>
+        </div>
       </main>
       <Footer />
     </div>

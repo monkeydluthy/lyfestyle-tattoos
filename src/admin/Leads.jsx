@@ -22,7 +22,9 @@ const DETAIL_FIELDS = [
 ];
 
 function summary(lead) {
-  return [lead.idea, lead.placement, lead.size].filter(Boolean).join(' · ');
+  return [lead.idea, lead.placement, lead.size]
+    .filter((part) => part && part !== 'Not given')
+    .join(' · ');
 }
 
 function formatWhen(value) {
