@@ -9,7 +9,7 @@ const contentPath = path.resolve('src/generated/content.json');
 function ensureSnapshot() {
   mkdirSync(path.dirname(snapshotPath), { recursive: true });
   if (!existsSync(snapshotPath)) {
-    writeFileSync(snapshotPath, `${JSON.stringify({ pieces: [] }, null, 2)}\n`);
+    writeFileSync(snapshotPath, `${JSON.stringify({ pieces: [], grid: [] }, null, 2)}\n`);
   }
   if (!existsSync(contentPath)) {
     writeFileSync(contentPath, `${JSON.stringify({}, null, 2)}\n`);
@@ -19,9 +19,12 @@ function ensureSnapshot() {
 function readSnapshot() {
   try {
     const parsed = JSON.parse(readFileSync(snapshotPath, 'utf8'));
-    return Array.isArray(parsed.pieces) ? parsed.pieces : [];
+    return {
+      pieces: Array.isArray(parsed.pieces) ? parsed.pieces : [],
+      grid: Array.isArray(parsed.grid) ? parsed.grid : [],
+    };
   } catch {
-    return [];
+    return { pieces: [], grid: [] };
   }
 }
 
@@ -33,8 +36,10 @@ function featuredHints() {
   return {
     name: 'featured-hints',
     transformIndexHtml(html) {
-      const pieces = readSnapshot();
-      const first = pieces.find((piece) => piece.thumb_url);
+      const snapshot = readSnapshot();
+      const first =
+        snapshot.grid.find((piece) => piece.thumb_url) ||
+        snapshot.pieces.find((piece) => piece.thumb_url);
       let origin = '';
       if (first?.thumb_url) {
         try {

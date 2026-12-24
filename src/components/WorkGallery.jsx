@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { workImageUrl } from '../lib/works';
+import { GRID_SIZES, thumbSrcSet } from '../lib/thumbs';
 import './work.css';
 
 const WorkLightbox = lazy(() => import('./WorkLightbox'));
@@ -9,7 +10,13 @@ const TILE_WIDTH = 360;
 const TILE_HEIGHT = 480;
 const FIRST_ROW = 4;
 
-function WorkGallery({ works, excludeFeaturedWhenUnfiltered = false }) {
+function WorkGallery({
+  works,
+  excludeFeaturedWhenUnfiltered = false,
+  headingHidden = false,
+  eagerCount = FIRST_ROW,
+  priorityFirst = false,
+}) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [openIndex, setOpenIndex] = useState(null);
   const triggerRef = useRef(null);
@@ -41,30 +48,35 @@ function WorkGallery({ works, excludeFeaturedWhenUnfiltered = false }) {
 
   return (
     <section className="work-gallery">
-      <h2>The work</h2>
+      <h2 className={headingHidden ? 'visually-hidden' : undefined}>The work</h2>
 
       {filtered.length === 0 ? (
         <p className="work-empty">No pieces to show yet.</p>
       ) : (
         <>
           <div className="work-grid">
-            {shown.map((work, index) => (
-              <button
-                key={work.id}
-                type="button"
-                className="work-tile"
-                onClick={(event) => openAt(index, event.currentTarget)}
-              >
-                <img
-                  src={workImageUrl(work.thumb_path)}
-                  alt={work.alt_text || work.title || 'Tattoo'}
-                  width={TILE_WIDTH}
-                  height={TILE_HEIGHT}
-                  loading={index < FIRST_ROW ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                />
-              </button>
-            ))}
+            {shown.map((work, index) => {
+              const src = workImageUrl(work.thumb_path);
+              return (
+                <button
+                  key={work.id}
+                  type="button"
+                  className="work-tile"
+                  onClick={(event) => openAt(index, event.currentTarget)}
+                >
+                  <img
+                    src={src}
+                    srcSet={thumbSrcSet(src)}
+                    sizes={GRID_SIZES}
+                    alt={work.alt_text || work.title || 'Tattoo'}
+                    width={TILE_WIDTH}
+                    height={TILE_HEIGHT}
+                    fetchPriority={index === 0 && priorityFirst ? 'high' : undefined}
+                    loading={index < eagerCount ? 'eager' : 'lazy'}
+                  />
+                </button>
+              );
+            })}
           </div>
           {shown.length < filtered.length ? (
             <button

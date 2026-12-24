@@ -13,7 +13,7 @@ function Footer() {
       style={{
         backgroundColor: 'var(--secondary-bg)',
         padding: 'clamp(1.5rem, 3vw, 2rem) 0',
-        marginTop: 'clamp(2rem, 5vw, 4rem)',
+        marginTop: 'var(--section-space)',
         borderTop: '1px solid var(--accent-bg)',
         width: '100%',
       }}

@@ -36,7 +36,7 @@ function ScrollToHash() {
   useEffect(() => {
     const id = decodeURIComponent(hash.slice(1));
     if (id) {
-      document.getElementById(id)?.scrollIntoView();
+      document.getElementById(id)?.scrollIntoView({ block: 'start' });
     } else {
       window.scrollTo(0, 0);
     }
