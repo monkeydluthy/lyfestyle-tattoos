@@ -9,7 +9,7 @@ export const CLYDE_PHOTO = {
   width: 377,
   height: 480,
   alt: 'Clyde Wint tattooing',
-  sizes: 'min(300px, 100%)',
+  sizes: '(min-width: 760px) 300px, min(300px, 100%)',
   webpSrcSet:
     '/resources/images/clyde-wint-640.webp 377w, /resources/images/clyde-wint-1000.webp 377w',
   jpegSrcSet:
